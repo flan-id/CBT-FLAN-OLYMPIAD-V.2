@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI CBT FLAN OLYMPIAD 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; user-select: none; }
+        /* Mencegah seleksi teks untuk anti-contek */
+        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col no-select" oncontextmenu="return false;">
+
+    <div id="loadingOverlay" class="fixed inset-0 bg-gray-900/70 z-50 hidden flex flex-col items-center justify-center text-white">
+        <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500 mb-4"></div>
+        <p class="text-lg font-semibold tracking-wide">Memproses data, mohon tunggu...</p>
+    </div>
+
+    <div id="sidebarSoal" class="fixed inset-y-0 right-0 w-80 bg-white shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-in-out p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-6 border-b pb-3">
+            <h3 class="font-bold text-lg text-gray-900"><i class="fa-solid fa-folder-open text-blue-600 mr-2"></i>Daftar Soal</h3>
+            <button onclick="toggleSidebar()" class="text-gray-500 hover:text-gray-800 text-xl"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="gridNavigasiSoal" class="grid grid-cols-5 gap-2 overflow-y-auto flex-1 content-start">
+            </div>
+    </div>
+
+    <header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+<img src="logo.png" alt="Logo" class="w-10 h-10 rounded-lg shadow-md">
+                <div>
+                    <h1 class="font-bold text-gray-900 text-sm md:text-base tracking-tight">CBT FLAN OLYMPIAD</h1>
+                    <p id="subHeaderTitle" class="text-xs text-gray-500 font-medium">Olimpiade Matematika Nasional 2026</p>
+                </div>
+            </div>
+            <div id="headerNav" class="hidden flex items-center space-x-4">
+                <button onclick="toggleSidebar()" id="btnSidebarTrigger" class="hidden p-2 text-gray-600 hover:text-blue-600 border border-gray-200 rounded-lg bg-gray-50 hover:bg-blue-5"><i class="fa-solid fa-bars text-lg"></i></button>
+                <button onclick="logout()" class="flex items-center space-x-1 text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-red-200 text-sm font-medium transition-colors">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+        
+        <section id="pageLogin" class="max-w-md w-full mx-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-8 my-8">
+            <div class="text-center mb-6">
+                <span class="text-xs font-bold tracking-widest uppercase bg-blue-50 text-blue-600 px-3 py-1 rounded-full">Portal Peserta</span>
+                <h2 class="text-2xl font-bold text-gray-900 mt-3">Form Login Peserta</h2>
+                <p class="text-gray-500 text-sm mt-1">Silakan masukkan akun ujian Anda dengan benar</p>
+            </div>
+            
+            <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Username / Email</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" id="loginUsername" placeholder="masukkan USERNAME anda" class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white text-sm transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="loginPassword" placeholder="masukkan PASWORD anda" class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white text-sm transition-all">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl shadow-lg shadow-blue-600/20 active:scale-[0.98] transition-all text-sm">LOGIN</button>
+            </form>
+
+            <div class="mt-6 bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start space-x-2.5">
+                <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 text-sm"></i>
+                <div>
+                    <h4 class="text-xs font-bold text-amber-800">Informasi Penting</h4>
+                    <p class="text-xs text-amber-700 mt-0.5 leading-relaxed">Jika Anda lupa password atau username silakan hubungi admin panitia penyelenggara.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="pageDashboard" class="hidden space-y-6 max-w-4xl w-full mx-auto py-4">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl">
+                <p class="text-blue-100 text-xs font-semibold uppercase tracking-wider">Selamat Datang Kembali,</p>
+                <h2 id="dashNamaPeserta" class="text-2xl md:text-3xl font-bold mt-1">-</h2>
+                <div id="badgeOperator" class="hidden inline-block mt-2 bg-white/20 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider">PESERTA OLIMPIADE</div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 text-lg"><i class="fa-solid fa-id-card"></i></div>
+                            <h3 class="font-bold text-gray-900 text-base">Unduh Kartu Peserta</h3>
+                        </div>
+                        <p class="text-xs text-gray-500 leading-relaxed bg-gray-50 p-3 rounded-xl border border-gray-100">
+                            <span class="font-bold text-red-600 block mb-0.5"><i class="fa-regular fa-clock mr-1"></i>Catatan Penting:</span>
+                            Unduh kartu peserta hanya dapat dilakukan dari tanggal 12 Juni sampai 14 Juni pukul 23.59 WIB.
+                        </p>
+                    </div>
+                    <button id="btnDownloadKartu" onclick="downloadKartu()" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl shadow-md transition-all text-sm flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-download"></i> <span>UNDUH KARTU PESERTA</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 text-lg"><i class="fa-solid fa-laptop-code"></i></div>
+                            <h3 id="ujianCardTitle" class="font-bold text-gray-900 text-base">Ujian Sesuai Jadwal</h3>
+                        </div>
+                        <div id="ujianCardStatus" class="text-xs text-gray-600 bg-blue-50 p-4 rounded-xl border border-blue-100 space-y-1">
+                            </div>
+                    </div>
+                    <button id="btnMulaiUjian" onclick="startExam()" class="mt-5 w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-medium py-2.5 rounded-xl shadow-md transition-all text-sm">
+                        KERJAKAN
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pageCBT" class="hidden max-w-4xl w-full mx-auto bg-white rounded-2xl shadow-xl border border-gray-100 flex flex-col overflow-hidden my-4">
+            <div class="bg-red-50 border-b border-red-100 px-4 py-2 flex items-center space-x-2 text-red-700 text-xs font-medium">
+                <i class="fa-solid fa-shield-halved animate-pulse"></i>
+                <span>Sistem Pengawasan Ketat Aktif. Dilarang keluar jendela ujian, membuka tab baru, atau meminimalkan aplikasi!</span>
+            </div>
+            
+            <div class="bg-gray-50 border-b border-gray-200 p-4 flex justify-between items-center flex-wrap gap-2">
+                <div class="text-sm font-semibold text-gray-700">Soal No: <span id="cbtNomorAktif" class="text-lg font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">1</span></div>
+                <div class="flex items-center space-x-2 bg-red-600 text-white px-3 py-1.5 rounded-xl font-mono text-sm font-bold shadow-sm animate-pulse">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="cbtTimer">00:00</span>
+                </div>
+            </div>
+
+            <div class="p-6 md:p-8 flex-1">
+                <div id="cbtNaskahSoal" class="text-base font-medium text-gray-900 leading-relaxed mb-6 whitespace-pre-line">
+                    </div>
+
+                <div id="cbtPilihanJawaban" class="space-y-3">
+                    </div>
+                
+                <div id="cbtEssayContainer" class="hidden mt-4">
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Jawaban Essay Anda:</label>
+                    <textarea id="cbtJawabanEssay" rows="4" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm" placeholder="Ketikkan jawaban essay lengkap Anda di sini..."></textarea>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 border-t border-gray-200 p-4 flex justify-between items-center">
+                <button id="btnPrev" onclick="navigateQuestion(-1)" class="flex items-center space-x-1.5 px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 rounded-xl text-sm font-medium text-gray-700 transition-colors">
+                    <i class="fa-solid fa-chevron-left"></i> <span>Sebelumnya</span>
+                </button>
+                
+                <button id="btnRagu" onclick="toggleRaguRagu()" class="flex items-center space-x-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-medium transition-colors shadow-sm shadow-amber-500/10">
+                    <i class="fa-regular fa-flag"></i> <span id="textRagu">Ragu-Ragu</span>
+                </button>
+                
+                <button id="btnNext" onclick="navigateQuestion(1)" class="flex items-center space-x-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition-colors shadow-sm">
+                    <span>Selanjutnya</span> <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button id="btnFinish" onclick="triggerFinishConfirm()" class="hidden flex items-center space-x-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-colors shadow-md">
+                    <i class="fa-solid fa-check-double"></i> <span>Selesaikan Ujian</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500 font-medium">
+        <p>Copyright © 2026 Flan Olympiad</p>
+    </footer>
+
+    <script>
+        // --- DATA USER DAN AKUN ---
+        const USER_ACCOUNTS = {
+            "ridhocaturpamungkas@gmail.com": "111234",
+            "wicaksoonoabiys@gmail.com": "111728",
+            "michaelpurba695@gmail.com": "8292929",
+            "imansebastian506@gmail.com": "8282929",
+            "prvtistvb@gmail.com": "82929202",
+            "ahmeddanesha@gmail.com": "82829292",
+            "kinantiaisyah05@gmail.com": "82929292",
+            "gibranramadhanrazqa2@gmail.com": "72829292",
+            "barraaghaw@gmail.com": "828292",
+            "sitinjakita0@gmail.com": "8282929",
+            "gilangpratamar62@gmail.com": "164343" // Akun Operator Super-Akses
+        };
+
+        const STUDENT_DATABASE = {
+            "ridhocaturpamungkas@gmail.com": { nama: "Ridho Catur Pamungkas", ttl: "Jember, 07/07/2011", agama: "Islam", level: "Level 3", sekolah: "SMPN 03 Tanggul", provinsi: "Jawa Timur" },
+            "wicaksoonoabiys@gmail.com": { nama: "Wicaksono Abiy Satriyullah", ttl: "Sidoarjo, 19/06/2008", agama: "Islam", level: "Level 6", sekolah: "MA Amanatul Ummah", provinsi: "Jawa Timur" },
+            "michaelpurba695@gmail.com": { nama: "Michael Purba Pak-Pak", ttl: "Tanjung Uban, 10/07/2008", agama: "Kristen", level: "Level 5", sekolah: "SMAS Tunas Bangsa", provinsi: "Kepulauan Riau" },
+            "imansebastian506@gmail.com": { nama: "Inaya Azmi Athifa", ttl: "Jombang, 14/10/2013", agama: "Islam", level: "Level 2", sekolah: "SD Ahmad Yani Surabaya", provinsi: "Jawa Timur" },
+            "prvtistvb@gmail.com": { nama: "Pratista Damarizky", ttl: "Malang, 22/11/2011", agama: "Islam", level: "Level 3", sekolah: "SMP Islam Sabilillah", provinsi: "Jawa Timur" },
+            "ahmeddanesha@gmail.com": { nama: "Ahmed Danesh Andhika", ttl: "Malang, 03/06/2012", agama: "Islam", level: "Level 3", sekolah: "SMP Islam Sabilillah Malang", provinsi: "Jawa Timur" },
+            "kinantiaisyah05@gmail.com": { nama: "Kinanti Aisyah Makailah Putri", ttl: "Malang, 05/11/2011", agama: "Islam", level: "Level 3", sekolah: "SMP Islam Sabilillah Malang", provinsi: "Jawa Timur" },
+            "gibranramadhanrazqa2@gmail.com": { nama: "Razqa Gibran Ramadhan", ttl: "Bekasi, 17/07/2013", agama: "Islam", level: "Level 3", sekolah: "SMP Islam Sabilillah", provinsi: "Jawa Timur" },
+            "barraaghaw@gmail.com": { nama: "Barra Agha Wibowo", ttl: "Kebumen, 20/09/2014", agama: "Islam", level: "Level 2", sekolah: "SDN 1 Kebumen", provinsi: "Jawa Tengah" },
+            "sitinjakita0@gmail.com": { nama: "Destianita Sitinjak", ttl: "Perawang, 07/12/2010", agama: "Kristen", level: "Level 4", sekolah: "SMP Negeri 1 Tualang", provinsi: "Riau" },
+            "gilangpratamar62@gmail.com": { nama: "Operator CBT (Super)", ttl: "Admin, 01/01/1990", agama: "Islam", level: "All Level", sekolah: "Kantor Pusat FLAN", provinsi: "DKI Jakarta" }
+        };
+
+        // --- DATA JALUR BANK SOAL ---
+        const SOAL_SIMULASI = Array.from({length: 15}, (_, i) => ({
+            id: i+1, tipe: 'pilgan',
+            tanya: `[SIMULASI] Soal Matematika No. ${i+1}: Berapakah nilai matematika dasar dari penggabungan pola himpunan logika ke-${i+1}?`,
+            opsi: { A: "Jawaban Pilihan A", B: "Jawaban Pilihan B", C: "Jawaban Pilihan C", D: "Jawaban Pilihan D" }
+        }));
+
+        const SOAL_PENYISIHAN = Array.from({length: 5}, (_, i) => ({
+            id: i+1, tipe: 'pilgan',
+            tanya: `[PENYISIHAN] Soal Kompleks No. ${i+1}: Diketahui f(x) kuadrat linear tingkat lanjut pada iterasi ke-${i+1}. Tentukan titik ekstrem himpunan tersebut!`,
+            opsi: { A: "Nilai Optimum X", B: "Nilai Optimum Y", C: "Matriks Singular", D: "Divergen Mutlak" }
+        }));
+
+        const SOAL_FINAL = [
+            ...Array.from({length: 5}, (_, i) => ({
+                id: i+1, tipe: 'pilgan',
+                tanya: `[FINAL PILGAN] Eksplorasi Geometri No. ${i+1}: Analisis ruang dimensi tiga berikut menghasilkan volume bernilai...`,
+                opsi: { A: "100 satuan volume", B: "125 satuan volume", C: "150 satuan volume", D: "175 satuan volume" }
+            })),
+            ...Array.from({length: 3}, (_, i) => ({
+                id: i+6, tipe: 'essay',
+                tanya: `[FINAL ESSAY] Soal No. ${i+1}: Jabarkan dan berikan pembuktian matematis secara induktif mengenai rumus konvergensitas deret fourier pada kasus ke-${i+1}!`
+            }))
+        ];
+
+        // --- GLOBAL STATE & SCHEDULER SYSTEM ---
+        let userSesi = null;
+        let bankSoalAktif = [];
+        let indexSoalAktif = 0;
+        let cbtTimerInterval = null;
+        let phaseUjianId = ""; // "simulasi", "penyisihan", "final"
+        let limitDurasiDetik = 0;
+
+        // --- SISTEM DETEKSI WAKTU WIB REAL-TIME (SINKRON DATA) ---
+        // (Mengikuti penanggalan Juni 2026 yang diberikan user)
+        function dapatkanWaktuWIB() {
+            return new Date(); 
+        }
+
+        function evaluasiFaseJadwal() {
+            const sekarang = dapatkanWaktuWIB();
+            const tgl = sekarang.getDate();
+            const bln = sekarang.getMonth() + 1; // Jan = 0
+            const thn = sekarang.getFullYear();
+            const jam = sekarang.getHours();
+            const mnt = AutoPrefixZero(sekarang.getMinutes());
+            const dtk = AutoPrefixZero(sekarang.getSeconds());
+
+            // Default Off-Schedule
+            let hasil = { dapatLogin: false, dapatUjian: false, babak: "Tidak Ada Babak", durasiMnt: 0, bank: [], formatInfo: "" };
+
+            if (thn !== 2026 || bln !== 6) return hasil; // Kunci wajib Juni 2026
+
+            // Cek Rentang Tanggal Sesuai Ketentuan User
+            if (tgl >= 10 && tgl <= 14) {
+                hasil.dapatLogin = true;
+                hasil.babak = "Simulasi";
+                hasil.durasiMnt = 5;
+                hasil.bank = SOAL_SIMULASI;
+                phaseUjianId = "simulasi";
+            } else if (tgl === 15) {
+                hasil.dapatLogin = true;
+                hasil.babak = "Penyisihan";
+                hasil.durasiMnt = 60;
+                hasil.bank = SOAL_PENYISIHAN;
+                phaseUjianId = "penyisihan";
+            } else if (tgl === 23) {
+                hasil.dapatLogin = true;
+                hasil.babak = "Final";
+                hasil.durasiMnt = 90;
+                hasil.bank = SOAL_FINAL;
+                phaseUjianId = "final";
+            }
+
+            // Validasi Jam Akses Soal: Pukul 08.00 s.d 19.00 WIB
+            if (hasil.dapatLogin && (jam >= 8 && jam < 19)) {
+                hasil.dapatUjian = true;
+            }
+
+            // Hitung sisa waktu mundur ke babak berikutnya untuk info estetik
+            if (hasil.babak === "Simulasi") {
+                hasil.formatInfo = `Pukul 08.00-19.00 WIB.<br>Sistem Siap untuk pengerjaan Simulasi.`;
+            } else if (hasil.babak === "Penyisihan") {
+                hasil.formatInfo = `Pukul 08.00-19.00 WIB.<br>Ujian Penyisihan sedang berlangsung aktif hari ini.`;
+            } else if (hasil.babak === "Final") {
+                hasil.formatInfo = `Pukul 08.00-19.00 WIB.<br>Babak Final penentuan juara nasional.`;
+            }
+
+            return hasil;
+        }
+
+        function AutoPrefixZero(num) { return num < 10 ? '0' + num : num; }
+
+        // --- CORE ALUR 1: FORM LOGIN ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const userIn = document.getElementById('loginUsername').value.trim();
+            const passIn = document.getElementById('loginPassword').value.trim();
+
+            if (!userIn || !passIn) {
+                alert("🔴 SEMUA KOLOM WAJIB DIISI!");
+                return;
+            }
+
+            // Validasi Kredensial
+            if (!USER_ACCOUNTS[userIn] || USER_ACCOUNTS[userIn] !== passIn) {
+                alert("❌ Username atau Password salah! Periksa kembali data akun Anda.");
+                return;
+            }
+
+            // Validasi Jadwal Waktu (Kecuali Akun Operator Super-Akses)
+            const statusJadwal = evaluasiFaseJadwal();
+            if (userIn !== "gilangpratamar62@gmail.com" && !statusJadwal.dapatLogin) {
+                alert("🚫 Maaf, Anda tidak dapat login di luar rentang tanggal pelaksanaan resmi (10-14 Juni, 15 Juni, & 23 Juni 2026)!");
+                return;
+            }
+
+            // Efek Animasi Loading Sesi 3 Detik Sesuai Permintaan Tambahan
+            const loading = document.getElementById('loadingOverlay');
+            loading.classList.remove('hidden');
+
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                userSesi = userIn;
+                renderDashboard();
+            }, 3000);
+        }
+
+        // --- CORE ALUR 2: DASHBOARD PESERTA & REKAYASA STATUS ---
+        function renderDashboard() {
+            document.getElementById('pageLogin').classList.add('hidden');
+            document.getElementById('pageDashboard').classList.remove('hidden');
+            document.getElementById('headerNav').classList.remove('hidden');
+
+            const data = STUDENT_DATABASE[userSesi];
+            document.getElementById('dashNamaPeserta').innerText = data.nama;
+            
+            if (userSesi === "gilangpratamar62@gmail.com") {
+                document.getElementById('badgeOperator').classList.remove('hidden');
+            } else {
+                document.getElementById('badgeOperator').classList.add('hidden');
+            }
+
+            refreshUjianCardState();
+        }
+
+        function refreshUjianCardState() {
+            const statusJadwal = evaluasiFaseJadwal();
+            const titleEl = document.getElementById('ujianCardTitle');
+            const statusEl = document.getElementById('ujianCardStatus');
+            const btnExam = document.getElementById('btnMulaiUjian');
+
+            // Cek apakah user berstatus sudah menyelesaikan babak saat ini di LocalStorage
+            const examDoneKey = `done_${userSesi}_${phaseUjianId}`;
+            const isDone = localStorage.getItem(examDoneKey);
+
+            // Kondisi Khusus Akun Operator Super-Akses (Bebas Restriksi Melakukan Simulasi Berulang)
+            if (userSesi === "gilangpratamar62@gmail.com") {
+                titleEl.innerText = "KERJAKAN SIMULASI (Mode Operator)";
+                statusEl.innerHTML = "✨ Akun Anda memiliki hak akses tidak terbatas untuk pengujian simulasi sistem.";
+                btnExam.innerText = "KERJAKAN SIMULASI";
+                btnExam.disabled = false;
+                bankSoalAktif = SOAL_SIMULASI;
+                limitDurasiDetik = 5 * 60;
+                phaseUjianId = "simulasi";
+                return;
+            }
+
+            // Jika User Biasa Sudah Selesai Mengerjakan Babak Ini
+            if (isDone) {
+                btnExam.disabled = true;
+                btnExam.className = "mt-5 w-full bg-gray-200 text-gray-400 font-medium py-2.5 rounded-xl cursor-not-allowed text-sm text-center";
+                btnExam.innerText = "Soal Selesai Dikerjakan";
+
+                // Hitung Jam Menit Detik Menuju Babak Berikutnya (Penyisihan 15 Juni) Sesuai Logika Tambahan
+                let countdownText = "";
+                const sekarang = dapatkanWaktuWIB();
+                if (phaseUjianId === "simulasi") {
+                    const targetPenyisihan = new Date(2026, 5, 15, 8, 0, 0); // 15 Juni jam 8 pagi
+                    let diffMs = targetPenyisihan - sekarang;
+                    if (diffMs > 0) {
+                        let hrs = Math.floor(diffMs / 3600000);
+                        let mnts = Math.floor((diffMs % 3600000) / 60000);
+                        let secs = Math.floor((diffMs % 60000) / 1000);
+                        countdownText = `<br><span class="text-indigo-600 font-bold block mt-1"><i class="fa-solid fa-hourglass-start animate-spin mr-1"></i> ${hrs} jam ${mnts} menit ${secs} detik menuju babak penyisihan</span>`;
+                    }
+                }
+
+                statusEl.innerHTML = `
+                    <div class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check"></i> SOAL TELAH DIKERJAKAN!</div>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Anda sudah tidak memiliki kesempatan mengulang pengerjaan pada babak ${statusJadwal.babak}.</p>
+                    ${countdownText}
+                `;
+                return;
+            }
+
+            // Jika Belum Mengerjakan, Cek Validitas Waktu Aktifitas
+            if (!statusJadwal.dapatLogin) {
+                titleEl.innerText = "Ujian Belum Tersedia";
+                statusEl.innerHTML = "❌ Tidak ada jadwal pengerjaan aktif hari ini. Silakan masuk kembali pada tanggal pelaksanaan.";
+                btnExam.disabled = true;
+                return;
+            }
+
+            titleEl.innerText = `KERJAKAN ${statusJadwal.babak.toUpperCase()}`;
+            bankSoalAktif = statusJadwal.bank;
+            limitDurasiDetik = statusJadwal.durasiMnt * 60;
+
+            if (!statusJadwal.dapatUjian) {
+                statusEl.innerHTML = `⚠️ Babak ${statusJadwal.babak} Terkunci.<br>Soal hanya dapat diakses pukul 08.00 - 19.00 WIB.`;
+                btnExam.disabled = true;
+            } else {
+                statusEl.innerHTML = `
+                    <span class="font-bold text-blue-700 block">Status: Siap Dikerjakan</span>
+                    Sesi: Babak ${statusJadwal.babak}<br>
+                    Durasi Alokasi: ${statusJadwal.durasiMnt} Menit<br>
+                    Format Waktu: Jalur Waktu Indonesia Barat (WIB)
+                `;
+                btnExam.disabled = false;
+            }
+        }
+
+        // --- CORE ALUR 3: PUSTAKA JSDPDF KARTU PESERTA ESTETIK BERWARNA ---
+        function downloadKartu() {
+            const sekarang = dapatkanWaktuWIB();
+            const tgl = sekarang.getDate();
+            const bln = sekarang.getMonth() + 1;
+            const thn = sekarang.getFullYear();
+            const jam = sekarang.getHours();
+            const mnt = sekarang.getMinutes();
+
+            // Batasan Sesuai Tambahan Point 3: Unduh hanya bisa 12 Juni s/d 14 Juni 23.59
+            if (userSesi !== "gilangpratamar62@gmail.com") {
+                if (thn !== 2026 || bln !== 6 || tgl < 12 || tgl > 14) {
+                    alert("🚫 Unduh kartu peserta gagal! Hanya diperkenankan pada tanggal 12 Juni s.d 14 Juni 23.59 WIB.");
+                    return;
+                }
+            }
+
+            const data = STUDENT_DATABASE[userSesi];
+            const passwordUser = USER_ACCOUNTS[userSesi];
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+            // --- DEKORASI BACKGROUND & HEADER KARTU (ESTETIK BERWARNA) ---
+            doc.setFillColor(30, 64, 175); // Blue-800 Primary Block
+            doc.rect(0, 0, 210, 38, 'F');
+            
+            // Gold Aksen line
+            doc.setFillColor(245, 158, 11);
+            doc.rect(0, 38, 210, 2, 'F');
+
+            // Judul Header Kartu
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(14);
+            doc.text("OLIMPIADE MATEMATIKA NASIONAL", 105, 14, { align: "center" });
+            doc.setFontSize(12);
+            doc.text("FAJAR LENTERA AKSARA NUSANTARA OLYMPIAD 2026", 105, 22, { align: "center" });
+            
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(8);
+            doc.setTextColor(219, 234, 254);
+            doc.text("Lembaga penyelenggara terdaftar dan terkurasi SIMT pusat prestasi nasional & Kemenkumham RI", 105, 29, { align: "center" });
+
+            // Body Judul Dokumen
+            doc.setTextColor(17, 24, 39);
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text("KARTU PESERTA OLIMPIADE", 105, 53, { align: "center" });
+
+            // Garis Pembatas
+            doc.setDrawColor(209, 213, 219);
+            doc.line(15, 58, 195, 58);
+
+            // Sub-Section: DATA DIRI
+            doc.setFontSize(11);
+            doc.setTextColor(30, 64, 175);
+            doc.text("DATA DIRI PESERTA", 15, 67);
+            
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(55, 65, 81);
+            
+            let y = 74;
+            const fieldsDataDiri = [
+                ["Nama Lengkap", `: ${data.nama}`],
+                ["Tempat, Tanggal Lahir", `: ${data.ttl}`],
+                ["Agama", `: ${data.agama}`],
+                ["Asal Sekolah", `: ${data.sekolah}`],
+                ["Asal Provinsi", `: ${data.provinsi}`]
+            ];
+            fieldsDataDiri.forEach(item => {
+                doc.setFont("Helvetica", "bold");
+                doc.text(item[0], 20, y);
+                doc.setFont("Helvetica", "normal");
+                doc.text(item[1], 65, y);
+                y += 7;
+            });
+
+            // Sub-Section: DATA OLIMPIADE
+            y += 3;
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(30, 64, 175);
+            doc.text("DATA AJANG OLYMPIAD", 15, y);
+            
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(10);
+            doc.setTextColor(55, 65, 81);
+            y += 7;
+
+            const fieldsOlimpiad = [
+                ["Ajang Yang Diikuti", ": FLAN MATHEMATIC OLYMPIAD 2026"],
+                ["Kategori Level", `: ${data.level}`]
+            ];
+            fieldsOlimpiad.forEach(item => {
+                doc.setFont("Helvetica", "bold");
+                doc.text(item[0], 20, y);
+                doc.setFont("Helvetica", "normal");
+                doc.text(item[1], 65, y);
+                y += 7;
+            });
+
+            // Sub-Section: DATA AKUN (BERWARNA BOX)
+            y += 3;
+            doc.setFillColor(243, 244, 246); // Gray Box Container
+            doc.roundedRect(15, y, 180, 26, 3, 3, 'F');
+            
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(199, 122, 12); // Amber Dark Accent
+            doc.text("DATA AKUN AKSES UJIAN (RAHASIA)", 20, y + 7);
+
+            doc.setFontSize(10);
+            doc.setTextColor(17, 24, 39);
+            doc.text(`USERNAME:  ${userSesi}`, 20, y + 15);
+            doc.text(`PASSWORD:  ${passwordUser}`, 20, y + 21);
+
+            // Sub-Section: CATATAN PENYELENGGARA
+            y += 36;
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(220, 38, 38); // Red-600 Alert
+            doc.text("CATATAN & INSTRUKSI UTAMA PENYELENGGARA:", 15, y);
+            
+            doc.setFont("Helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(75, 85, 99);
+            
+            const catatanLines = [
+                "1. Peserta diwajibkan login ke sistem CBT minimal 5 menit sebelum waktu babak dimulai.",
+                "2. Sistem menggunakan Proteksi Berlapis Anti-Contek AI (Anti Tab Switch & Auto Log Out).",
+                "3. Pastikan koneksi internet stabil selama proses ujian nasional berlangsung.",
+                "4. Kegagalan sistem akibat pelanggaran membuka tab peramban lain sepenuhnya ditanggung peserta."
+            ];
+            
+            y += 6;
+            catatanLines.forEach(line => {
+                doc.text(line, 15, y);
+                y += 5;
+            });
+
+            // Watermark / Footer Stamp
+            doc.setDrawColor(229, 231, 235);
+            doc.line(15, 275, 195, 275);
+            doc.setFontSize(8);
+            doc.text("Generated Automatically by FLAN-CBT Engine v2026", 105, 281, { align: "center" });
+
+            // Trigger Unduh Langsung Tanpa Print Dialog
+            doc.save(`Kartu_Olimpiade_${data.nama.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        // --- CORE ALUR 4: CBT ENGINE & PROTEKSI ANTI CONTEK KETAT ---
+        function startExam() {
+            // Terapkan Lock Session ke LocalStorage seketika klik agar tidak dapat diulang kembali
+            const examStartedKey = `done_${userSesi}_${phaseUjianId}`;
+            
+            // Simpan status pengerjaan saat diklik
+            if(userSesi !== "gilangpratamar62@gmail.com") {
+                localStorage.setItem(examStartedKey, "true");
+            }
+
+            // Inisialisasi State Jawaban Kosong di LocalStorage untuk Auto-Save Realtime
+            const storageAnsKey = `ans_${userSesi}_${phaseUjianId}`;
+            if (!localStorage.getItem(storageAnsKey)) {
+                localStorage.setItem(storageAnsKey, JSON.stringify({}));
+            }
+
+            // Ganti Tampilan Halaman ke CBT Layout
+            document.getElementById('pageDashboard').classList.add('hidden');
+            document.getElementById('pageCBT').classList.remove('hidden');
+            document.getElementById('btnSidebarTrigger').classList.remove('hidden');
+            document.getElementById('subHeaderTitle').innerText = `Ujian Berlangsung: Babak ${phaseUjianId.toUpperCase()}`;
+
+            indexSoalAktif = 0;
+            buildNavigasiSidebar();
+            loadNomorSoal(0);
+            startCbtTimer();
+
+            // AKTIFKAN SISTEM PENGAWASAN PROTEKSI BERLAPIS ANTI-CONTEK
+            aktifkanSistemProteksiCBT();
+        }
+
+        function startCbtTimer() {
+            let sisaWaktu = limitDurasiDetik;
+            const timerEl = document.getElementById('cbtTimer');
+
+            cbtTimerInterval = setInterval(() => {
+                let mnt = Math.floor(sisaWaktu / 60);
+                let dtk = sisaWaktu % 60;
+
+                timerEl.innerText = `${AutoPrefixZero(mnt)}:${AutoPrefixZero(dtk)}`;
+
+                if (sisaWaktu <= 0) {
+                    clearInterval(cbtTimerInterval);
+                    alert("⏳ WAKTU ANDA TELAH HABIS! Lembar jawaban akan dikirimkan otomatis oleh sistem.");
+                    autoSubmitUjianMutlak();
+                }
+                sisaWaktu--;
+            }, 1000);
+        }
+
+        function loadNomorSoal(idx) {
+            indexSoalAktif = idx;
+            const soal = bankSoalAktif[idx];
+            
+            document.getElementById('cbtNomorAktif').innerText = idx + 1;
+            document.getElementById('cbtNaskahSoal').innerText = soal.tanya;
+
+            const pilganBox = document.getElementById('cbtPilihanJawaban');
+            const essayBox = document.getElementById('cbtEssayContainer');
+            
+            pilganBox.innerHTML = "";
+            essayBox.classList.add('hidden');
+
+            // Ambil data jawaban tersimpan
+            const savedAns = JSON.parse(localStorage.getItem(`ans_${userSesi}_${phaseUjianId}`) || "{}");
+            const curJawaban = savedAns[soal.id] || "";
+            const isRagu = savedAns[`ragu_${soal.id}`] || false;
+
+            // Atur Visual Button Ragu
+            const btnRagu = document.getElementById('btnRagu');
+            if (isRagu) {
+                btnRagu.className = "flex items-center space-x-1.5 px-4 py-2 bg-amber-600 text-white rounded-xl text-sm font-bold transition-colors";
+                document.getElementById('textRagu').innerText = "Ragu-Ragu (Aktif)";
+            } else {
+                btnRagu.className = "flex items-center space-x-1.5 px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl text-sm font-medium transition-colors";
+                document.getElementById('textRagu').innerText = "Ragu-Ragu";
+            }
+
+            if (soal.tipe === 'pilgan') {
+                for (let key in soal.opsi) {
+                    const isChecked = curJawaban === key;
+                    const choiceDiv = document.createElement('div');
+                    choiceDiv.className = `flex items-center p-3 border rounded-xl cursor-pointer transition-all ${isChecked ? 'bg-blue-50 border-blue-400 font-semibold text-blue-900 shadow-sm' : 'bg-white border-gray-200 hover:bg-gray-50'}`;
+                    choiceDiv.setAttribute("onclick", `simpanJawabanPilgan(${soal.id}, '${key}')`);
+                    choiceDiv.innerHTML = `
+                        <span class="w-7 h-7 flex items-center justify-center rounded-lg border text-xs font-bold mr-3 ${isChecked ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-100 text-gray-600'}">${key}</span>
+                        <span class="text-sm">${soal.opsi[key]}</span>
+                    `;
+                    pilganBox.appendChild(choiceDiv);
+                }
+            } else if (soal.tipe === 'essay') {
+                essayBox.classList.remove('hidden');
+                const tArea = document.getElementById('cbtJawabanEssay');
+                tArea.value = curJawaban;
+                tArea.oninput = (e) => simpanJawabanEssay(soal.id, e.target.value);
+            }
+
+            // Pengkondisian Visibilitas Tombol Navigasi
+            document.getElementById('btnPrev').disabled = (idx === 0);
+            document.getElementById('btnPrev').className = idx === 0 ? "hidden" : "flex items-center space-x-1.5 px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 rounded-xl text-sm font-medium text-gray-700 transition-colors";
+
+            if (idx === bankSoalAktif.length - 1) {
+                document.getElementById('btnNext').classList.add('hidden');
+                document.getElementById('btnFinish').classList.remove('hidden');
+            } else {
+                document.getElementById('btnNext').classList.remove('hidden');
+                document.getElementById('btnFinish').classList.add('hidden');
+            }
+
+            updateNavigasiSidebarVisual();
+        }
+
+        function simpanJawabanPilgan(soalId, opsiDipilih) {
+            const keyStorage = `ans_${userSesi}_${phaseUjianId}`;
+            let data = JSON.parse(localStorage.getItem(keyStorage) || "{}");
+            data[soalId] = opsiDipilih;
+            localStorage.setItem(keyStorage, JSON.stringify(data));
+            loadNomorSoal(indexSoalAktif); // Refresh State Tampilan Ringkas
+        }
+
+        function simpanJawabanEssay(soalId, teks) {
+            const keyStorage = `ans_${userSesi}_${phaseUjianId}`;
+            let data = JSON.parse(localStorage.getItem(keyStorage) || "{}");
+            data[soalId] = teks;
+            localStorage.setItem(keyStorage, JSON.stringify(data));
+        }
+
+        function toggleRaguRagu() {
+            const soal = bankSoalAktif[indexSoalAktif];
+            const keyStorage = `ans_${userSesi}_${phaseUjianId}`;
+            let data = JSON.parse(localStorage.getItem(keyStorage) || "{}");
+            data[`ragu_${soal.id}`] = !data[`ragu_${soal.id}`];
+            localStorage.setItem(keyStorage, JSON.stringify(data));
+            loadNomorSoal(indexSoalAktif);
+        }
+
+        function navigateQuestion(arah) {
+            let targetIdx = indexSoalAktif + arah;
+            if (targetIdx >= 0 && targetIdx < bankSoalAktif.length) {
+                loadNomorSoal(targetIdx);
+            }
+        }
+
+        // --- SIDEBAR NAVIGATION CONTROL ---
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebarSoal');
+            if (sb.classList.contains('translate-x-full')) {
+                sb.classList.remove('translate-x-full');
+            } else {
+                sb.classList.add('translate-x-full');
+            }
+        }
+
+        function buildNavigasiSidebar() {
+            const grid = document.getElementById('gridNavigasiSoal');
+            grid.innerHTML = "";
+            bankSoalAktif.forEach((soal, i) => {
+                const btn = document.createElement('button');
+                btn.id = `btnNavGrid_${i}`;
+                btn.className = "w-11 h-11 text-xs font-bold rounded-xl border transition-all flex items-center justify-center";
+                btn.setAttribute("onclick", `loadNomorSoal(${i}); toggleSidebar();`);
+                btn.innerText = i + 1;
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateNavigasiSidebarVisual() {
+            const savedAns = JSON.parse(localStorage.getItem(`ans_${userSesi}_${phaseUjianId}`) || "{}");
+            bankSoalAktif.forEach((soal, i) => {
+                const btn = document.getElementById(`btnNavGrid_${i}`);
+                if (!btn) return;
+
+                const terisi = savedAns[soal.id] && savedAns[soal.id] !== "";
+                const ragu = savedAns[`ragu_${soal.id}`] === true;
+
+                if (i === indexSoalAktif) {
+                    btn.className = "w-11 h-11 text-xs font-bold rounded-xl border-2 border-blue-600 bg-blue-100 text-blue-900 shadow-sm flex items-center justify-center";
+                } else if (ragu) {
+                    btn.className = "w-11 h-11 text-xs font-bold rounded-xl border border-amber-500 bg-amber-500 text-white flex items-center justify-center";
+                } else if (terisi) {
+                    btn.className = "w-11 h-11 text-xs font-bold rounded-xl border border-emerald-500 bg-emerald-500 text-white flex items-center justify-center";
+                } else {
+                    btn.className = "w-11 h-11 text-xs font-medium rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center";
+                }
+            });
+        }
+
+        // --- SISTEM KEAMANAN & PENGONTROL PROTEKSI BERLAPIS ANTI-CONTEK ---
+        let cheatCounter = 0;
+        function aktifkanSistemProteksiCBT() {
+            // 1. Mencegah Copy Paste & Cut
+            const blockEvent = (e) => { e.preventDefault(); alert("🚫 FITUR SALIN TEMPEL DINONAKTIFKAN DEMI KEAMANAN UJIAN!"); return false; };
+            document.addEventListener('copy', blockEvent);
+            document.addEventListener('paste', blockEvent);
+            document.addEventListener('cut', blockEvent);
+
+            // 2. Deteksi keluar aplikasi / Blur Tab / Minimalkan Aplikasi (Sistem Deteksi Keluar Jendela)
+            window.onblur = function() {
+                if (userSesi && userSesi !== "gilangpratamar62@gmail.com") {
+                    clearInterval(cbtTimerInterval);
+                    alert("🚨 DETEKSI KELUAR APLIKASI (AUTO LOG OUT)!\n\nSistem mendeteksi Anda memindahkan kursor, membuka tab baru, atau meminimalkan jendela ujian. Lembar ujian Anda otomatis diselesaikan secara sepihak oleh sistem proteksi.");
+                    autoSubmitUjianMutlak();
+                }
+            };
+        }
+
+        function matikanSistemProteksiCBT() {
+            window.onblur = null;
+        }
+
+        function triggerFinishConfirm() {
+            const kofirmasi = confirm("⚠️ PERINGATAN BOX KONFIRMASI UJIAN\n\nApakah Anda benar-benar yakin ingin menyelesaikan ujian ini? Setelah dikonfirmasi, Anda akan langsung dialihkan ke dashboard kembali dan TIDAK BISA MEMULAI UJIAN LAGI.");
+            if (kofirmasi) {
+                autoSubmitUjianMutlak();
+            }
+        }
+
+        function autoSubmitUjianMutlak() {
+            matikanSistemProteksiCBT();
+            clearInterval(cbtTimerInterval);
+            
+            // Sembunyikan Interface Ujian CBT
+            document.getElementById('pageCBT').classList.add('hidden');
+            document.getElementById('btnSidebarTrigger').classList.add('hidden');
+            
+            // Kembalikan ke Tampilan Dashboard
+            document.getElementById('subHeaderTitle').innerText = "Olimpiade Matematika Nasional 2026";
+            renderDashboard();
+        }
+
+        // --- FUNGSI OUTLOG / KELUAR ---
+        function logout() {
+            const tanya = confirm("Apakah Anda yakin ingin keluar dari akun ujian Anda?");
+            if (tanya) {
+                matikanSistemProteksiCBT();
+                clearInterval(cbtTimerInterval);
+                userSesi = null;
+                
+                document.getElementById('pageDashboard').classList.add('hidden');
+                document.getElementById('pageCBT').classList.add('hidden');
+                document.getElementById('headerNav').classList.add('hidden');
+                document.getElementById('btnSidebarTrigger').classList.add('hidden');
+                
+                document.getElementById('formLogin').reset();
+                document.getElementById('pageLogin').classList.remove('hidden');
+                document.getElementById('subHeaderTitle').innerText = "Olimpiade Matematika Nasional 2026";
+            }
+        }
+    </script>
+</body>
+</html>
